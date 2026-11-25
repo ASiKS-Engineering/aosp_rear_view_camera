@@ -74,17 +74,13 @@ class RearViewActivity : AppCompatActivity() {
                     it.setSurfaceProvider(viewFinder.surfaceProvider)
                 }
 
-            // Prefer the external USB camera, then back, then any available camera
-            val candidates = listOf(
-                CameraSelector.Builder()
-                    .requireLensFacing(CameraSelector.LENS_FACING_EXTERNAL)
-                    .build(),
-                CameraSelector.DEFAULT_BACK_CAMERA,
-                CameraSelector.DEFAULT_FRONT_CAMERA
-            )
-            val cameraSelector = candidates.firstOrNull { cameraProvider.hasCamera(it) }
-            if (cameraSelector == null) {
-                Log.e(TAG, "No camera available")
+            // Only the external USB camera may be used. The CSI camera (IMX477) is reserved for the
+            // Hailo AI pipeline, so there is intentionally no fallback to back/front cameras.
+            val cameraSelector = CameraSelector.Builder()
+                .requireLensFacing(CameraSelector.LENS_FACING_EXTERNAL)
+                .build()
+            if (!cameraProvider.hasCamera(cameraSelector)) {
+                Log.e(TAG, "No external camera available")
                 showStatus(getString(R.string.no_camera_available))
                 return@addListener
             }
